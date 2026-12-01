@@ -1,0 +1,55 @@
+/* Variáveis globais de tema, cores de status e medidas */
+:root {
+  /* Superfícies e fundo */
+  --bg-app: #f3f5f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #eef2f7;
+
+  /* Bordas e divisores */
+  --border-color: #dbe2ea;
+  --border-strong: #c2cdd9;
+
+  /* Textos */
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Acento principal */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #dbeafe;
+
+  /* Status das tarefas (usados na Árvore, Kanban e Calendário) */
+  --status-not-started-bg: #f1f5f9;
+  --status-not-started-border: #94a3b8;
+  --status-not-started-text: #334155;
+
+  --status-ongoing-bg: #fef3c7;
+  --status-ongoing-border: #f59e0b;
+  --status-ongoing-text: #92400e;
+
+  --status-finished-bg: #d1fae5;
+  --status-finished-border: #10b981;
+  --status-finished-text: #065f46;
+
+  /* Alertas / ações destrutivas */
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-soft: #fee2e2;
+
+  /* Timeline / Calendário */
+  --today-line: #ef4444;
+  --weekend-bg: #f8fafc;
+  --tree-row-height: 44px;
+  --tree-pane-width: 340px;
+
+  /* Tipografia e formato */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+}

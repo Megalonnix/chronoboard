@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronoBoard — Árvore Cronológica, Kanban e Calendário</title>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/timeline-tree.css" />
+  <link rel="stylesheet" href="css/kanban.css" />
+  <link rel="stylesheet" href="css/calendar.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/modal.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+
+  <!-- SDK do Supabase (CDN) + Scripts do app -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="js/cloudConfig.js"></script>
+  <script defer src="js/csvUtils.js"></script>
+  <script defer src="js/dateUtils.js"></script>
+  <script defer src="js/treeUtils.js"></script>
+  <script defer src="js/csvStorage.js"></script>
+  <script defer src="js/cloudStorage.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/views/timelineTreeView.js"></script>
+  <script defer src="js/views/kanbanView.js"></script>
+  <script defer src="js/views/calendarView.js"></script>
+  <script defer src="js/views/dashboardView.js"></script>
+  <script defer src="js/components/taskModal.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <!-- Tela de Login / Cadastro / Recuperação de Senha na Nuvem -->
+  <section id="auth-screen" class="auth-screen hidden" aria-label="Autenticação ChronoBoard">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="auth-brand-logo" aria-hidden="true">◈</span>
+        <div>
+          <h1>ChronoBoard</h1>
+          <p class="auth-subtitle">Sua árvore cronológica, Kanban e calendário na nuvem</p>
+        </div>
+      </div>
+
+      <div id="auth-tabs" class="auth-tabs" role="tablist">
+        <button class="auth-tab-btn active" data-auth-mode="login" type="button">Entrar</button>
+        <button class="auth-tab-btn" data-auth-mode="signup" type="button">Criar Conta</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div class="form-group">
+          <label for="auth-email">E-mail</label>
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="seu@email.com" />
+        </div>
+
+        <div id="auth-password-group" class="form-group">
+          <div class="auth-label-row">
+            <label for="auth-password">Senha</label>
+            <button id="btn-forgot-password" class="auth-link-btn" type="button">
+              Esqueci minha senha
+            </button>
+          </div>
+          <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres" />
+        </div>
+
+        <div id="auth-message" class="auth-message hidden" role="alert"></div>
+
+        <button id="auth-submit-btn" class="btn btn-primary auth-submit-btn" type="submit">
+          Entrar na minha conta
+        </button>
+      </form>
+
+      <!-- Formulário exibido quando você clica no link de redefinição enviado por e-mail -->
+      <form id="recovery-form" class="auth-form hidden">
+        <h2 class="auth-recovery-title">Definir Nova Senha</h2>
+        <p class="auth-recovery-desc">Escolha uma nova senha de acesso (mínimo 6 caracteres).</p>
+
+        <div class="form-group">
+          <label for="recovery-new-password">Nova Senha</label>
+          <input id="recovery-new-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Digite a nova senha" />
+        </div>
+
+        <div class="form-group">
+          <label for="recovery-confirm-password">Confirmar Nova Senha</label>
+          <input id="recovery-confirm-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a nova senha" />
+        </div>
+
+        <div id="recovery-message" class="auth-message hidden" role="alert"></div>
+
+        <button id="recovery-submit-btn" class="btn btn-primary auth-submit-btn" type="submit">
+          Salvar Nova Senha e Entrar
+        </button>
+      </form>
+
+      <div class="auth-divider">ou</div>
+
+      <div class="auth-footer-actions">
+        <button id="btn-auth-offline" class="btn btn-ghost" type="button">
+          📁 Usar modo Offline / CSV local (sem nuvem)
+        </button>
+        <p class="auth-note">
+          Suas tarefas ficam protegidas no banco por usuário (RLS). Após criar sua conta,
+          lembre de desativar novos cadastros no painel do Supabase.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cabeçalho Principal -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">◈</span>
+      <div class="brand-info">
+        <h1>ChronoBoard</h1>
+        <span id="storage-status" class="status-badge status-demo" title="Status de armazenamento atual">
+          Carregando...
+        </span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-show-guide" class="btn btn-small btn-ghost" type="button" title="Abrir guia rápido dos botões">
+        ? Guia
+      </button>
+      <button id="btn-mirror-local" class="btn btn-primary-outline hidden" type="button" title="Espelhar dados da nuvem na pasta local data/ do seu PC">
+        🛡️ Espelhar na pasta data/
+      </button>
+      <button id="btn-open-folder" class="btn btn-primary-outline" type="button" title="Vincular a pasta chronoboard/data/ no modo local">
+        📁 Abrir pasta data/
+      </button>
+      <button id="btn-import-csv" class="btn btn-ghost" type="button" title="Importar pasta data/ (restaurar backup ou migrar para nuvem)">
+        📥 Importar
+      </button>
+      <button id="btn-export-csv" class="btn btn-ghost" type="button" title="Baixar todos os CSVs atuais como backup">
+        💾 Exportar CSVs
+      </button>
+      <input id="fallback-folder-input" type="file" webkitdirectory multiple accept=".csv" hidden />
+
+      <div class="divider-vertical"></div>
+
+      <button id="btn-new-project" class="btn btn-secondary" type="button" title="Criar, editar ou excluir projetos">+ Projeto</button>
+      <button id="btn-new-task" class="btn btn-primary" type="button">+ Nova Tarefa</button>
+      <button id="btn-signout" class="btn btn-small btn-ghost hidden" type="button" title="Sair da conta na nuvem">
+        🚪 Sair
+      </button>
+    </div>
+  </header>
+
+  <!-- Barra de Ferramentas, Abas e Filtros -->
+  <nav class="app-toolbar" aria-label="Controles de visualização e filtros">
+    <div class="view-tabs" role="tablist">
+      <button class="tab-btn active" data-view="timeline" role="tab" aria-selected="true" type="button">
+        🌿 Árvore &amp; Linha do Tempo
+      </button>
+      <button class="tab-btn" data-view="kanban" role="tab" aria-selected="false" type="button">
+        📋 Quadro Kanban
+      </button>
+      <button class="tab-btn" data-view="calendar" role="tab" aria-selected="false" type="button">
+        📅 Calendário
+      </button>
+      <button class="tab-btn" data-view="dashboard" role="tab" aria-selected="false" type="button">
+        📊 Resumo
+      </button>
+    </div>
+
+    <div class="toolbar-filters">
+      <select id="filter-project" aria-label="Filtrar por projeto">
+        <option value="all">Todos os Projetos</option>
+      </select>
+
+      <select id="filter-status" aria-label="Filtrar por status">
+        <option value="all">Todos os Status</option>
+        <option value="not_started">Não Iniciado</option>
+        <option value="ongoing">Em Andamento</option>
+        <option value="finished">Concluído</option>
+      </select>
+
+      <input id="filter-search" type="search" placeholder="Buscar tarefa ou etiqueta..." aria-label="Buscar tarefa ou etiqueta" />
+    </div>
+
+    <div id="timeline-controls" class="timeline-controls">
+      <button id="btn-go-today" class="btn btn-small btn-ghost" type="button">Hoje</button>
+      <button id="btn-expand-all" class="btn btn-small btn-ghost" type="button" title="Expandir toda a árvore">Expandir</button>
+      <button id="btn-collapse-all" class="btn btn-small btn-ghost" type="button" title="Recolher filhos">Recolher</button>
+      <div class="zoom-group" role="group" aria-label="Zoom da linha do tempo">
+        <button class="zoom-btn" data-zoom="day" type="button">Dia</button>
+        <button class="zoom-btn active" data-zoom="week" type="button">Semana</button>
+        <button class="zoom-btn" data-zoom="month" type="button">Mês</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Área Principal das Visões -->
+  <main class="app-main">
+    <!-- Painel Inicial (Guia rápido sem pop-ups) -->
+    <section id="welcome-panel" class="welcome-overlay hidden" aria-label="Guia inicial do ChronoBoard">
+      <div class="welcome-card">
+        <div class="welcome-header">
+          <div>
+            <h2>Guia Rápido — Botões do ChronoBoard</h2>
+            <p>
+              Veja rapidamente para que serve cada botão da barra superior:
+            </p>
+          </div>
+        </div>
+
+        <div class="welcome-buttons-grid">
+          <div class="welcome-item">
+            <span class="welcome-badge">🛡️ Espelhar na pasta data/</span>
+            <p>
+              <strong>Mecanismo de segurança no PC (Chrome/Edge/Brave):</strong> conecta sua pasta local
+              <code>chronoboard/data/</code> e grava nela uma cópia atualizada dos seus dados da nuvem em <code>.csv</code>.
+            </p>
+          </div>
+
+          <div class="welcome-item">
+            <span class="welcome-badge">📁 Abrir pasta data/</span>
+            <p>
+              <strong>Para uso 100% offline no PC:</strong> quando estiver fora da nuvem, conecta diretamente seus
+              arquivos <code>.csv</code> locais para leitura e gravação automática no disco.
+            </p>
+          </div>
+
+          <div class="welcome-item">
+            <span class="welcome-badge">📥 Importar</span>
+            <p>
+              <strong>Migrar ou restaurar backup:</strong> lê uma pasta <code>data/</code> com arquivos <code>.csv</code>
+              (e, se você estiver logado na nuvem, permite enviá-los para o Supabase).
+            </p>
+          </div>
+
+          <div class="welcome-item">
+            <span class="welcome-badge">💾 Exportar CSVs</span>
+            <p>
+              <strong>Backup instantâneo:</strong> baixa cópias completas de todos os seus projetos, tarefas e to-do lists
+              em <code>.csv</code> no PC ou no celular.
+            </p>
+          </div>
+
+          <div class="welcome-item">
+            <span class="welcome-badge">+ Projeto</span>
+            <p>
+              <strong>Gerencie suas áreas:</strong> crie novos projetos (ex: <em>Faculdade</em>, <em>Pessoal</em>),
+              edite nomes/cores ou exclua projetos inteiros com suas tarefas.
+            </p>
+          </div>
+
+          <div class="welcome-item">
+            <span class="welcome-badge">+ Nova Tarefa</span>
+            <p>
+              <strong>Crie e conecte tarefas:</strong> defina datas, tarefa pai (árvore), status (Kanban),
+              etiquetas e a <strong>To-Do List</strong> de passos dentro dela.
+            </p>
+          </div>
+        </div>
+
+        <div class="welcome-actions">
+          <button id="btn-welcome-open-folder" class="btn btn-primary" type="button">
+            📁 Abrir pasta data/ (modo local)
+          </button>
+          <button id="btn-dismiss-guide" class="btn btn-ghost" type="button">
+            Cancelar guia de uso
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-timeline" class="view-panel active" aria-label="Árvore e Linha do Tempo"></section>
+    <section id="view-kanban" class="view-panel" aria-label="Quadro Kanban"></section>
+    <section id="view-calendar" class="view-panel" aria-label="Calendário Mensal"></section>
+    <section id="view-dashboard" class="view-panel" aria-label="Resumo de Desempenho"></section>
+  </main>
+
+  <!-- Modal de Tarefa + To-Do List -->
+  <div id="task-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Nova Tarefa</h2>
+        <button id="btn-close-modal" class="btn-icon" type="button" aria-label="Fechar janela">✕</button>
+      </div>
+
+      <form id="task-form" class="modal-body">
+        <input type="hidden" id="task-id" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="task-project">Projeto / Pasta</label>
+            <select id="task-project" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="task-parent">Tarefa Pai (na Árvore)</label>
+            <select id="task-parent">
+              <option value="null">— Tarefa Raiz (sem pai) —</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-title">Título da Tarefa</label>
+          <input id="task-title" type="text" required placeholder="Ex: Estudar Cálculo II / Entregar trabalho..." />
+        </div>
+
+        <div class="form-grid form-grid-3">
+          <div class="form-group">
+            <label for="task-status">Status (Kanban / Etiqueta)</label>
+            <select id="task-status">
+              <option value="not_started">Não Iniciado</option>
+              <option value="ongoing">Em Andamento</option>
+              <option value="finished">Concluído</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="task-start-date">Data de Início</label>
+            <input id="task-start-date" type="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="task-end-date">Data de Término</label>
+            <input id="task-end-date" type="date" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-labels">Etiquetas Extras (separadas por vírgula)</label>
+          <input id="task-labels" type="text" placeholder="Ex: Prova, Urgente, Grupo" />
+        </div>
+
+        <!-- Seção de To-Do List da Tarefa -->
+        <div class="todo-section">
+          <div class="todo-section-header">
+            <h3>Lista de Passos (To-Do List)</h3>
+            <span id="modal-todo-progress" class="todo-progress-pill">0/0 concluídos</span>
+          </div>
+
+          <ul id="modal-todo-list" class="todo-list"></ul>
+
+          <div class="todo-add-row">
+            <input id="new-todo-input" type="text" placeholder="Adicionar passo necessário para concluir esta tarefa..." />
+            <button id="btn-add-todo" class="btn btn-secondary" type="button">+ Adicionar</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-delete-task" class="btn btn-danger hidden" type="button">Excluir Tarefa</button>
+          <div class="modal-footer-right">
+            <button id="btn-cancel-modal" class="btn btn-ghost" type="button">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Salvar Tarefa</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Gerenciar Projetos (Criar, Editar e Excluir) -->
+  <div id="project-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <div class="modal-card modal-card-medium">
+      <div class="modal-header">
+        <h2 id="project-modal-title">Gerenciar Projetos</h2>
+        <button id="btn-close-project-modal" class="btn-icon" type="button" aria-label="Fechar janela">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="project-manage-section">
+          <h3>Projetos Cadastrados</h3>
+          <ul id="project-manage-list" class="project-manage-list"></ul>
+        </div>
+
+        <form id="project-form" class="project-form-box">
+          <input type="hidden" id="project-edit-id" />
+          <h3 id="project-form-title">Criar Novo Projeto</h3>
+
+          <div class="form-group">
+            <label for="project-name">Nome do Projeto</label>
+            <input id="project-name" type="text" required placeholder="Ex: TCC, Estágio, Academia..." />
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="project-folder">Subpasta em data/</label>
+              <input id="project-folder" type="text" required placeholder="Ex: tcc" pattern="[a-z0-9_-]+" title="Use apenas letras minúsculas, números, hífen ou underline" />
+            </div>
+
+            <div class="form-group">
+              <label for="project-color">Cor da Etiqueta</label>
+              <input id="project-color" type="color" value="#8b5cf6" />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button id="btn-cancel-project-edit" class="btn btn-ghost hidden" type="button">Voltar para Novo Projeto</button>
+            <div class="modal-footer-right">
+              <button id="btn-cancel-project-modal" class="btn btn-ghost" type="button">Fechar</button>
+              <button id="btn-submit-project" class="btn btn-primary" type="submit">Criar Projeto</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificações Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>

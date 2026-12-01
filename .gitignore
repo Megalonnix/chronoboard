@@ -1,0 +1,4 @@
+# Nunca enviar seus arquivos CSV pessoais para o repositório público do site
+data/
+.DS_Store
+Thumbs.db
