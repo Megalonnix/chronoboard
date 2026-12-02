@@ -118,12 +118,52 @@
     </div>
   </section>
 
+  <!-- Menu Lateral Mobile (Gaveta / Hamburger Drawer) -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="mobile-drawer" class="mobile-drawer hidden" aria-label="Menu do ChronoBoard">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <span class="brand-logo" aria-hidden="true">◈</span>
+        <strong>Menu ChronoBoard</strong>
+      </div>
+      <button id="btn-close-drawer" class="btn-icon" type="button" aria-label="Fechar menu">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-status-card">
+        <span class="drawer-section-label">Conexão Atual</span>
+        <span id="drawer-status-text" class="drawer-status-text">Carregando...</span>
+      </div>
+
+      <div class="drawer-section">
+        <span class="drawer-section-label">Organização</span>
+        <button id="drawer-btn-project" class="drawer-item" type="button">🗂️ Gerenciar Projetos (+ Projeto)</button>
+        <button id="drawer-btn-guide" class="drawer-item" type="button">❓ Guia Rápido dos Botões</button>
+      </div>
+
+      <div class="drawer-section">
+        <span class="drawer-section-label">Dados &amp; Backup (CSV)</span>
+        <button id="drawer-btn-mirror" class="drawer-item hidden" type="button">🛡️ Espelhar na pasta data/</button>
+        <button id="drawer-btn-open-folder" class="drawer-item" type="button">📁 Abrir pasta data/ (modo local)</button>
+        <button id="drawer-btn-import" class="drawer-item" type="button">📥 Importar CSVs</button>
+        <button id="drawer-btn-export" class="drawer-item" type="button">💾 Exportar Backup CSVs</button>
+      </div>
+
+      <div id="drawer-account-section" class="drawer-section hidden">
+        <span class="drawer-section-label">Conta</span>
+        <button id="drawer-btn-signout" class="drawer-item drawer-item-danger" type="button">🚪 Sair da conta</button>
+      </div>
+    </div>
+  </aside>
+
   <!-- Cabeçalho Principal -->
   <header class="app-header">
     <div class="brand">
+      <button id="btn-mobile-menu" class="btn-hamburger" type="button" aria-label="Abrir menu">☰</button>
       <span class="brand-logo" aria-hidden="true">◈</span>
       <div class="brand-info">
         <h1>ChronoBoard</h1>
+        <span id="mobile-status-dot" class="mobile-status-dot status-demo" title="Status da conexão"></span>
         <span id="storage-status" class="status-badge status-demo" title="Status de armazenamento atual">
           Carregando...
         </span>
@@ -131,28 +171,28 @@
     </div>
 
     <div class="header-actions">
-      <button id="btn-show-guide" class="btn btn-small btn-ghost" type="button" title="Abrir guia rápido dos botões">
+      <button id="btn-show-guide" class="btn btn-small btn-ghost desktop-only-action" type="button" title="Abrir guia rápido dos botões">
         ? Guia
       </button>
-      <button id="btn-mirror-local" class="btn btn-primary-outline hidden" type="button" title="Espelhar dados da nuvem na pasta local data/ do seu PC">
+      <button id="btn-mirror-local" class="btn btn-primary-outline desktop-only-action hidden" type="button" title="Espelhar dados da nuvem na pasta local data/ do seu PC">
         🛡️ Espelhar na pasta data/
       </button>
-      <button id="btn-open-folder" class="btn btn-primary-outline" type="button" title="Vincular a pasta chronoboard/data/ no modo local">
+      <button id="btn-open-folder" class="btn btn-primary-outline desktop-only-action" type="button" title="Vincular a pasta chronoboard/data/ no modo local">
         📁 Abrir pasta data/
       </button>
-      <button id="btn-import-csv" class="btn btn-ghost" type="button" title="Importar pasta data/ (restaurar backup ou migrar para nuvem)">
+      <button id="btn-import-csv" class="btn btn-ghost desktop-only-action" type="button" title="Importar pasta data/ (restaurar backup ou migrar para nuvem)">
         📥 Importar
       </button>
-      <button id="btn-export-csv" class="btn btn-ghost" type="button" title="Baixar todos os CSVs atuais como backup">
+      <button id="btn-export-csv" class="btn btn-ghost desktop-only-action" type="button" title="Baixar todos os CSVs atuais como backup">
         💾 Exportar CSVs
       </button>
       <input id="fallback-folder-input" type="file" webkitdirectory multiple accept=".csv" hidden />
 
-      <div class="divider-vertical"></div>
+      <div class="divider-vertical desktop-only-action"></div>
 
-      <button id="btn-new-project" class="btn btn-secondary" type="button" title="Criar, editar ou excluir projetos">+ Projeto</button>
+      <button id="btn-new-project" class="btn btn-secondary desktop-only-action" type="button" title="Criar, editar ou excluir projetos">+ Projeto</button>
       <button id="btn-new-task" class="btn btn-primary" type="button">+ Nova Tarefa</button>
-      <button id="btn-signout" class="btn btn-small btn-ghost hidden" type="button" title="Sair da conta na nuvem">
+      <button id="btn-signout" class="btn btn-small btn-ghost desktop-only-action hidden" type="button" title="Sair da conta na nuvem">
         🚪 Sair
       </button>
     </div>
@@ -162,10 +202,10 @@
   <nav class="app-toolbar" aria-label="Controles de visualização e filtros">
     <div class="view-tabs" role="tablist">
       <button class="tab-btn active" data-view="timeline" role="tab" aria-selected="true" type="button">
-        🌿 Árvore &amp; Linha do Tempo
+        🌿 Árvore &amp; Tempo
       </button>
       <button class="tab-btn" data-view="kanban" role="tab" aria-selected="false" type="button">
-        📋 Quadro Kanban
+        📋 Kanban
       </button>
       <button class="tab-btn" data-view="calendar" role="tab" aria-selected="false" type="button">
         📅 Calendário
@@ -175,7 +215,24 @@
       </button>
     </div>
 
-    <div class="toolbar-filters">
+    <div class="mobile-toolbar-row">
+      <button id="btn-toggle-filters" class="btn btn-small btn-ghost" type="button" aria-expanded="false">
+        🔍 Filtros
+      </button>
+
+      <div id="timeline-controls" class="timeline-controls">
+        <button id="btn-go-today" class="btn btn-small btn-ghost desktop-only-action" type="button">Hoje</button>
+        <button id="btn-expand-all" class="btn btn-small btn-ghost" type="button" title="Expandir toda a árvore">Expandir</button>
+        <button id="btn-collapse-all" class="btn btn-small btn-ghost" type="button" title="Recolher filhos">Recolher</button>
+        <div class="zoom-group desktop-only-action" role="group" aria-label="Zoom da linha do tempo">
+          <button class="zoom-btn" data-zoom="day" type="button">Dia</button>
+          <button class="zoom-btn active" data-zoom="week" type="button">Semana</button>
+          <button class="zoom-btn" data-zoom="month" type="button">Mês</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toolbar-filters" class="toolbar-filters">
       <select id="filter-project" aria-label="Filtrar por projeto">
         <option value="all">Todos os Projetos</option>
       </select>
@@ -189,17 +246,6 @@
 
       <input id="filter-search" type="search" placeholder="Buscar tarefa ou etiqueta..." aria-label="Buscar tarefa ou etiqueta" />
     </div>
-
-    <div id="timeline-controls" class="timeline-controls">
-      <button id="btn-go-today" class="btn btn-small btn-ghost" type="button">Hoje</button>
-      <button id="btn-expand-all" class="btn btn-small btn-ghost" type="button" title="Expandir toda a árvore">Expandir</button>
-      <button id="btn-collapse-all" class="btn btn-small btn-ghost" type="button" title="Recolher filhos">Recolher</button>
-      <div class="zoom-group" role="group" aria-label="Zoom da linha do tempo">
-        <button class="zoom-btn" data-zoom="day" type="button">Dia</button>
-        <button class="zoom-btn active" data-zoom="week" type="button">Semana</button>
-        <button class="zoom-btn" data-zoom="month" type="button">Mês</button>
-      </div>
-    </div>
   </nav>
 
   <!-- Área Principal das Visões -->
@@ -211,7 +257,7 @@
           <div>
             <h2>Guia Rápido — Botões do ChronoBoard</h2>
             <p>
-              Veja rapidamente para que serve cada botão da barra superior:
+              Veja rapidamente para que serve cada botão do sistema:
             </p>
           </div>
         </div>

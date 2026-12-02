@@ -1,4 +1,4 @@
-/* Estilos da Árvore Cronológica + Linha do Tempo (régua de calendário, barras e conectores SVG) */
+/* Estilos da Árvore Cronológica + Linha do Tempo (Desktop: Gantt | Celular: Árvore Vertical em Cartões) */
 .timeline-shell {
   display: flex;
   flex-direction: column;
@@ -401,55 +401,186 @@
   pointer-events: none;
 }
 
-/* Adaptação Responsiva (Tablet e Celular) */
-@media (hover: none), (max-width: 768px) {
-  .tree-row-actions {
-    opacity: 1;
-  }
+/* =========================================================
+   ÁRVORE VERTICAL EM CARTÕES (Celular <= 768px)
+   ========================================================= */
+.mobile-tree-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-@media (max-width: 768px) {
-  :root {
-    --tree-pane-width: 210px;
-  }
-
-  .timeline-shell {
-    min-height: 440px;
-    max-height: 76vh;
-  }
-
-  .timeline-legend {
-    padding: 6px 10px;
-    font-size: 11px;
-    gap: 6px;
-  }
-
-  .legend-items {
-    gap: 10px;
-  }
+.mobile-tree-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
-@media (max-width: 600px) {
-  :root {
-    --tree-pane-width: 156px;
-  }
+.mobile-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+}
 
-  .tree-header-cell {
-    padding: 6px 8px;
-    font-size: 11px;
-  }
+.mobile-tree-item {
+  position: relative;
+}
 
-  .tree-cell {
-    padding-right: 4px;
-    gap: 4px;
-  }
+.mobile-tree-item.has-depth {
+  border-left: 2px solid #cbd5e1;
+  padding-left: 10px;
+}
 
-  .tree-node-title {
-    font-size: 12px;
-  }
+.mobile-tree-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+}
 
-  .tree-add-sub-btn {
-    padding: 1px 4px;
-    font-size: 10px;
-  }
+.mobile-tree-card:active {
+  background: var(--bg-subtle);
+}
+
+.mobile-tree-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobile-tree-left-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mobile-tree-toggle {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-radius: 6px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.mobile-tree-proj {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-tree-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.mobile-tree-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mobile-tree-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.mobile-tree-dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 500;
+}
+
+.mobile-date-flag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.mobile-date-flag.is-late {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.mobile-date-flag.is-today {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.mobile-tree-right-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-tree-todo {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: var(--text-secondary);
+}
+
+.mobile-tree-todo.all-done {
+  background: var(--status-finished-bg);
+  color: var(--status-finished-text);
+}
+
+.mobile-tree-add-sub {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.mobile-tree-add-sub:active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }

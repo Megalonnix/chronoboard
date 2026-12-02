@@ -1,9 +1,10 @@
-/* Controlador principal: autenticação Supabase, recuperação de senha, modo offline CSV, espelho local e abas */
+/* Controlador principal: menu lateral mobile, filtros recolhíveis, autenticação, espelho local e abas */
 (function (global) {
   const CB = (global.ChronoBoard = global.ChronoBoard || {});
 
   let authMode = "login"; // 'login' | 'signup'
   let isPasswordRecoveryFlow = false;
+  let lastIsMobile = global.innerWidth <= 768;
 
   function escapeHtml(str) {
     return String(str || "")
@@ -27,45 +28,74 @@
     }, 3600);
   }
 
+  function openDrawer() {
+    document.getElementById("drawer-backdrop").classList.remove("hidden");
+    document.getElementById("mobile-drawer").classList.remove("hidden");
+  }
+
+  function closeDrawer() {
+    document.getElementById("drawer-backdrop").classList.add("hidden");
+    document.getElementById("mobile-drawer").classList.add("hidden");
+  }
+
   function updateHeaderModeUI() {
     const badge = document.getElementById("storage-status");
+    const mobileDot = document.getElementById("mobile-status-dot");
+    const drawerStatusText = document.getElementById("drawer-status-text");
+
     const btnMirror = document.getElementById("btn-mirror-local");
     const btnOpenFolder = document.getElementById("btn-open-folder");
     const btnSignout = document.getElementById("btn-signout");
 
+    const drawerMirror = document.getElementById("drawer-btn-mirror");
+    const drawerOpenFolder = document.getElementById("drawer-btn-open-folder");
+    const drawerAccountSec = document.getElementById("drawer-account-section");
+
     const isCloud = CB.store.isCloudActive();
     const localMode = CB.csvStorage.getMode();
+    const supportsDirPicker = CB.csvStorage.isDirectoryPickerSupported();
 
     btnMirror.classList.toggle("hidden", !isCloud);
     btnSignout.classList.toggle("hidden", !isCloud);
     btnOpenFolder.classList.toggle("hidden", isCloud);
 
+    // No celular/navegadores sem File System Access API, oculta opções de pasta local no drawer
+    drawerMirror.classList.toggle("hidden", !isCloud || !supportsDirPicker);
+    drawerOpenFolder.classList.toggle("hidden", isCloud || !supportsDirPicker);
+    drawerAccountSec.classList.toggle("hidden", !isCloud);
+
+    let statusClass = "status-demo";
+    let statusLabel = "Modo Demonstração / Offline";
+
     if (isCloud) {
       const user = CB.cloudStorage.getUser();
       const email = user ? user.email : "Nuvem";
       const hasMirror = CB.csvStorage.hasMirrorConnected();
-      badge.className = "status-badge status-connected";
-      badge.textContent = hasMirror
+      statusClass = "status-connected";
+      statusLabel = hasMirror
         ? `Nuvem (${email}) + Espelho local ativo`
         : `Nuvem (${email})`;
 
-      btnMirror.textContent = hasMirror
+      const mirrorText = hasMirror
         ? "🛡️ Atualizar Espelho data/"
         : "🛡️ Espelhar na pasta data/";
-      return;
+      btnMirror.textContent = mirrorText;
+      drawerMirror.textContent = mirrorText;
+    } else if (localMode === "connected") {
+      statusClass = "status-connected";
+      statusLabel = "Conectado à pasta data/ (modo local)";
+    } else if (localMode === "readonly") {
+      statusClass = "status-readonly";
+      statusLabel = "Importado manualmente (use Exportar para salvar)";
     }
 
-    badge.classList.remove("status-demo", "status-connected", "status-readonly");
-    if (localMode === "connected") {
-      badge.classList.add("status-connected");
-      badge.textContent = "Conectado à pasta data/ (modo local)";
-    } else if (localMode === "readonly") {
-      badge.classList.add("status-readonly");
-      badge.textContent = "Importado manualmente (use Exportar para salvar)";
-    } else {
-      badge.classList.add("status-demo");
-      badge.textContent = "Modo Demonstração / Offline";
-    }
+    badge.className = `status-badge ${statusClass}`;
+    badge.textContent = statusLabel;
+
+    mobileDot.className = `mobile-status-dot ${statusClass}`;
+    mobileDot.title = statusLabel;
+
+    drawerStatusText.textContent = statusLabel;
   }
 
   function hideWelcomePanel() {
@@ -84,6 +114,7 @@
     document.getElementById("auth-form").classList.toggle("hidden", recoveryMode);
     document.getElementById("recovery-form").classList.toggle("hidden", !recoveryMode);
     hideWelcomePanel();
+    closeDrawer();
   }
 
   function hideAuthScreen() {
@@ -103,8 +134,19 @@
     select.value = state.projects.some((p) => p.id === current) ? current : "all";
   }
 
+  function updateMobileFilterBadge(state) {
+    const btn = document.getElementById("btn-toggle-filters");
+    if (!btn) return;
+    const hasActiveFilter =
+      state.filters.projectId !== "all" ||
+      state.filters.status !== "all" ||
+      (state.filters.search || "").trim().length > 0;
+    btn.textContent = hasActiveFilter ? "🔍 Filtros (ativos)" : "🔍 Filtros";
+  }
+
   function renderApp(state) {
     syncProjectFilterOptions(state);
+    updateMobileFilterBadge(state);
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const active = btn.dataset.view === state.activeView;
@@ -472,6 +514,8 @@
         showToast(err.message, "error");
       }
     });
+
+    return { open };
   }
 
   async function handleConnectLocalFolder() {
@@ -501,24 +545,81 @@
     }
   }
 
+  async function handleSignOut() {
+    await CB.cloudStorage.signOut();
+    CB.csvStorage.disconnectMirror();
+    CB.store.resetToDemoSeed();
+    updateHeaderModeUI();
+    showAuthScreen(false);
+    showToast("Você saiu da conta.", "info");
+  }
+
+  function handleExportCSVs() {
+    const s = CB.store.getState();
+    CB.csvStorage.exportAllCSVs(s.projects, s.tasks, s.todos);
+    showToast("Exportando arquivos CSV...", "success");
+  }
+
   function bindEvents() {
+    const projectModalCtrl = setupProjectModal();
+
+    // Menu Lateral Mobile (Hamburger Drawer)
+    document.getElementById("btn-mobile-menu").addEventListener("click", openDrawer);
+    document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+    document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
+
+    document.getElementById("drawer-btn-project").addEventListener("click", () => {
+      closeDrawer();
+      projectModalCtrl.open();
+    });
+
+    document.getElementById("drawer-btn-guide").addEventListener("click", () => {
+      closeDrawer();
+      showWelcomePanel();
+    });
+
+    document.getElementById("drawer-btn-mirror").addEventListener("click", async () => {
+      closeDrawer();
+      await handleMirrorLocal();
+    });
+
+    document.getElementById("drawer-btn-open-folder").addEventListener("click", async () => {
+      closeDrawer();
+      await handleConnectLocalFolder();
+    });
+
+    const fallbackInput = document.getElementById("fallback-folder-input");
+    document.getElementById("drawer-btn-import").addEventListener("click", () => {
+      closeDrawer();
+      fallbackInput.value = "";
+      fallbackInput.click();
+    });
+
+    document.getElementById("drawer-btn-export").addEventListener("click", () => {
+      closeDrawer();
+      handleExportCSVs();
+    });
+
+    document.getElementById("drawer-btn-signout").addEventListener("click", async () => {
+      closeDrawer();
+      await handleSignOut();
+    });
+
+    // Painel Inicial / Guia
     document.getElementById("btn-dismiss-guide").addEventListener("click", hideWelcomePanel);
     document.getElementById("btn-welcome-open-folder").addEventListener("click", handleConnectLocalFolder);
     document.getElementById("btn-show-guide").addEventListener("click", showWelcomePanel);
 
+    // Botões do Cabeçalho Desktop
     document.getElementById("btn-open-folder").addEventListener("click", handleConnectLocalFolder);
     document.getElementById("btn-mirror-local").addEventListener("click", handleMirrorLocal);
+    document.getElementById("btn-signout").addEventListener("click", handleSignOut);
+    document.getElementById("btn-export-csv").addEventListener("click", handleExportCSVs);
 
-    document.getElementById("btn-signout").addEventListener("click", async () => {
-      await CB.cloudStorage.signOut();
-      CB.csvStorage.disconnectMirror();
-      CB.store.resetToDemoSeed();
-      updateHeaderModeUI();
-      showAuthScreen(false);
-      showToast("Você saiu da conta.", "info");
-    });
-
-    const fallbackInput = document.getElementById("fallback-folder-input");
     document.getElementById("btn-import-csv").addEventListener("click", () => {
       fallbackInput.value = "";
       fallbackInput.click();
@@ -548,14 +649,17 @@
       }
     });
 
-    document.getElementById("btn-export-csv").addEventListener("click", () => {
-      const s = CB.store.getState();
-      CB.csvStorage.exportAllCSVs(s.projects, s.tasks, s.todos);
-      showToast("Exportando arquivos CSV...", "success");
-    });
-
     document.getElementById("btn-new-task").addEventListener("click", () => {
       CB.taskModal.openNew();
+    });
+
+    // Toggle de Filtros no Celular
+    const toggleFiltersBtn = document.getElementById("btn-toggle-filters");
+    const filtersBox = document.getElementById("toolbar-filters");
+    toggleFiltersBtn.addEventListener("click", () => {
+      const opened = filtersBox.classList.toggle("is-open");
+      toggleFiltersBtn.classList.toggle("is-active", opened);
+      toggleFiltersBtn.setAttribute("aria-expanded", opened ? "true" : "false");
     });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -594,8 +698,16 @@
       });
     });
 
+    // Re-renderiza automaticamente se cruzar o ponto de corte mobile/desktop (ex: girar tablet)
+    global.addEventListener("resize", () => {
+      const nowMobile = global.innerWidth <= 768;
+      if (nowMobile !== lastIsMobile) {
+        lastIsMobile = nowMobile;
+        renderApp(CB.store.getState());
+      }
+    });
+
     setupAuthUI();
-    setupProjectModal();
   }
 
   async function bootstrap() {
