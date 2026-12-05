@@ -1,4 +1,4 @@
-/* Modal de Criação e Edição de Tarefas + Construtor de To-Do List */
+/* Modal de Criação e Edição de Tarefas + Descrição Detalhada + To-Do List */
 (function (global) {
   const CB = (global.ChronoBoard = global.ChronoBoard || {});
 
@@ -18,6 +18,7 @@
       selectProject: document.getElementById("task-project"),
       selectParent: document.getElementById("task-parent"),
       inputTitle: document.getElementById("task-title"),
+      inputDescription: document.getElementById("task-description"),
       selectStatus: document.getElementById("task-status"),
       inputStart: document.getElementById("task-start-date"),
       inputEnd: document.getElementById("task-end-date"),
@@ -171,6 +172,7 @@
     dom.titleHeader.textContent = "Nova Tarefa";
     dom.inputId.value = "";
     dom.inputTitle.value = "";
+    dom.inputDescription.value = prefill.description || "";
     dom.selectStatus.value = prefill.status || "not_started";
     dom.inputStart.value = prefill.start_date || today;
     dom.inputEnd.value = prefill.end_date || prefill.start_date || today;
@@ -198,6 +200,7 @@
     dom.titleHeader.textContent = "Editar Tarefa";
     dom.inputId.value = task.id;
     dom.inputTitle.value = task.title;
+    dom.inputDescription.value = task.description || "";
     dom.selectStatus.value = task.status;
     dom.inputStart.value = task.start_date;
     dom.inputEnd.value = task.end_date;
@@ -286,6 +289,7 @@
         project_id: dom.selectProject.value,
         parent_id: dom.selectParent.value === "null" ? null : dom.selectParent.value,
         title: dom.inputTitle.value,
+        description: dom.inputDescription.value,
         status: dom.selectStatus.value,
         start_date: dom.inputStart.value,
         end_date: dom.inputEnd.value,

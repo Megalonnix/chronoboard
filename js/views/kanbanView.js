@@ -25,6 +25,11 @@
     const parentTask = task.parent_id ? CB.store.getTaskById(task.parent_id) : null;
     const stats = CB.store.getTodoStats(task.id);
 
+    const descText = (task.description || "").trim();
+    const descHtml = descText
+      ? `<p class="kanban-card-desc">${escapeHtml(descText)}</p>`
+      : "";
+
     const labels = (task.labels || "")
       .split("|")
       .map((s) => s.trim())
@@ -84,6 +89,7 @@
 
         <h4 class="kanban-card-title">${escapeHtml(task.title)}</h4>
 
+        ${descHtml}
         ${labelsHtml}
         ${progressBarHtml}
 
@@ -134,7 +140,6 @@
 
     container.innerHTML = `<div class="kanban-board">${columnsHtml}</div>`;
 
-    // Clique para abrir o cartão
     container.querySelectorAll(".kanban-card").forEach((card) => {
       card.addEventListener("click", () => {
         CB.taskModal.openEdit(card.dataset.taskId);
@@ -156,7 +161,6 @@
       });
     });
 
-    // Arrastar e soltar nas colunas
     container.querySelectorAll(".kanban-column").forEach((colEl) => {
       colEl.addEventListener("dragover", (e) => {
         e.preventDefault();
@@ -186,7 +190,6 @@
       });
     });
 
-    // Botão rápido para adicionar tarefa direto na coluna
     container.querySelectorAll("[data-new-status]").forEach((btn) => {
       btn.addEventListener("click", () => {
         CB.taskModal.openNew({ status: btn.dataset.newStatus });

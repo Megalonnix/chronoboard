@@ -78,6 +78,11 @@
         const indentPx = Math.min(row.depth, 4) * 14;
         const hasDepth = row.depth > 0;
 
+        const descText = (t.description || "").trim();
+        const descHtml = descText
+          ? `<p class="mobile-tree-desc">${escapeHtml(descText)}</p>`
+          : "";
+
         const durationDays = Math.max(1, CB.dateUtils.diffDays(t.start_date, t.end_date) + 1);
         const dateText =
           t.start_date === t.end_date
@@ -139,6 +144,7 @@
 
               <h4 class="mobile-tree-title">${escapeHtml(t.title)}</h4>
 
+              ${descHtml}
               ${labelsHtml}
 
               <div class="mobile-tree-footer">
@@ -288,9 +294,11 @@
 
         const todoText = todoStats.total > 0 ? `☑ ${todoStats.done}/${todoStats.total}` : "";
         const isNarrow = barWidth < 110;
+        const descClean = (t.description || "").trim();
 
         const tooltip = [
           `${t.title} (${projName})`,
+          descClean ? `Descrição: ${descClean}` : "",
           `Status: ${STATUS_LABELS[t.status] || t.status}`,
           `Período: ${CB.dateUtils.formatFullBR(t.start_date)} até ${CB.dateUtils.formatFullBR(t.end_date)} (${durationDays}d)`,
           t.labels ? `Etiquetas: ${t.labels.replace(/\|/g, ", ")}` : "",
@@ -369,7 +377,7 @@
             <span class="legend-item"><span class="legend-swatch status-ongoing"></span> Em Andamento</span>
             <span class="legend-item"><span class="legend-swatch status-finished"></span> Concluído</span>
           </div>
-          <span>Dica: clique em qualquer barra ou título para editar datas, etiquetas e to-do list.</span>
+          <span>Dica: clique em qualquer barra ou título para editar descrição, datas, etiquetas e to-do list.</span>
         </div>
 
         <div class="timeline-scroll">

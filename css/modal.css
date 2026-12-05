@@ -1,4 +1,4 @@
-/* Estilos das janelas modais (Edição de Tarefa, To-Do List e Gerenciador de Projetos) */
+/* Estilos das janelas modais (Edição de Tarefa, Descrição, To-Do List e Gerenciador de Projetos) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -80,7 +80,8 @@
 
 .form-group input[type="text"],
 .form-group input[type="date"],
-.form-group select {
+.form-group select,
+.form-group textarea {
   width: 100%;
   padding: 8px 10px;
   font-size: 13px;
@@ -89,6 +90,12 @@
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
   color: var(--text-primary);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 84px;
+  line-height: 1.45;
 }
 
 .form-group input:disabled {
@@ -108,7 +115,8 @@
 }
 
 .form-group input:focus,
-.form-group select:focus {
+.form-group select:focus,
+.form-group textarea:focus {
   outline: 2px solid var(--accent-soft);
   border-color: var(--accent);
 }
@@ -371,6 +379,7 @@
   .form-group input[type="text"],
   .form-group input[type="date"],
   .form-group select,
+  .form-group textarea,
   .todo-add-row input,
   .todo-text-input {
     font-size: 16px;

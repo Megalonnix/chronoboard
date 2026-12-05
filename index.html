@@ -329,7 +329,7 @@
     <section id="view-dashboard" class="view-panel" aria-label="Resumo de Desempenho"></section>
   </main>
 
-  <!-- Modal de Tarefa + To-Do List -->
+  <!-- Modal de Tarefa + Descrição + To-Do List -->
   <div id="task-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <div class="modal-header">
@@ -357,6 +357,15 @@
         <div class="form-group">
           <label for="task-title">Título da Tarefa</label>
           <input id="task-title" type="text" required placeholder="Ex: Estudar Cálculo II / Entregar trabalho..." />
+        </div>
+
+        <div class="form-group">
+          <label for="task-description">Descrição Detalhada (estilo Trello)</label>
+          <textarea
+            id="task-description"
+            rows="4"
+            placeholder="Descreva em detalhes o que precisa ser feito, observações, matéria, links ou instruções..."
+          ></textarea>
         </div>
 
         <div class="form-grid form-grid-3">

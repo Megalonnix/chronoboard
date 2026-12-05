@@ -42,6 +42,7 @@
           parent_id: null,
           next_id: "fac-5",
           title: "Reta Final do Semestre",
+          description: "Fechamento das provas e entregas finais antes das férias.",
           status: "ongoing",
           start_date: d(-6),
           end_date: d(12),
@@ -54,6 +55,7 @@
           parent_id: "fac-1",
           next_id: "fac-3",
           title: "Prova de Cálculo II",
+          description: "Cai integrais impróprias, séries numéricas e convergência.",
           status: "ongoing",
           start_date: d(-4),
           end_date: d(4),
@@ -66,6 +68,7 @@
           parent_id: "fac-1",
           next_id: "fac-4",
           title: "Trabalho de Algoritmos",
+          description: "Entrega no repositório da disciplina com relatório de complexidade.",
           status: "ongoing",
           start_date: d(-2),
           end_date: d(8),
@@ -78,6 +81,7 @@
           parent_id: "fac-3",
           next_id: null,
           title: "Implementar Árvore e Testes",
+          description: "",
           status: "finished",
           start_date: d(-2),
           end_date: d(0),
@@ -90,6 +94,7 @@
           parent_id: "fac-1",
           next_id: null,
           title: "Seminário de Redes",
+          description: "",
           status: "not_started",
           start_date: d(3),
           end_date: d(11),
@@ -102,6 +107,7 @@
           parent_id: null,
           next_id: null,
           title: "Inscrição Iniciação Científica",
+          description: "",
           status: "not_started",
           start_date: d(2),
           end_date: d(15),
@@ -114,6 +120,7 @@
           parent_id: null,
           next_id: "pes-4",
           title: "Organizar Saúde e Rotina",
+          description: "",
           status: "ongoing",
           start_date: d(-3),
           end_date: d(6),
@@ -126,6 +133,7 @@
           parent_id: "pes-1",
           next_id: "pes-3",
           title: "Consulta Dentista",
+          description: "",
           status: "finished",
           start_date: d(-3),
           end_date: d(-3),
@@ -138,6 +146,7 @@
           parent_id: "pes-1",
           next_id: null,
           title: "Renovar Receita e Exames",
+          description: "Levar exames antigos e documento com foto.",
           status: "ongoing",
           start_date: d(0),
           end_date: d(5),
@@ -150,6 +159,7 @@
           parent_id: null,
           next_id: null,
           title: "Planejar Viagem de Férias",
+          description: "",
           status: "not_started",
           start_date: d(6),
           end_date: d(18),
@@ -162,6 +172,7 @@
           parent_id: "pes-4",
           next_id: null,
           title: "Cotar Passagens e Hospedagem",
+          description: "",
           status: "not_started",
           start_date: d(6),
           end_date: d(9),
@@ -247,8 +258,9 @@
       if (status !== "all" && t.status !== status) return false;
       if (q) {
         const inTitle = (t.title || "").toLowerCase().includes(q);
+        const inDesc = (t.description || "").toLowerCase().includes(q);
         const inLabels = (t.labels || "").toLowerCase().includes(q);
-        if (!inTitle && !inLabels) return false;
+        if (!inTitle && !inDesc && !inLabels) return false;
       }
       return true;
     });
@@ -382,6 +394,7 @@
         parent_id: taskPayload.parent_id || null,
         next_id: null,
         title: taskPayload.title.trim(),
+        description: (taskPayload.description || "").trim(),
         status: taskPayload.status || "not_started",
         start_date: start,
         end_date: end,
@@ -400,6 +413,7 @@
       }
       existing.project_id = taskPayload.project_id;
       existing.title = taskPayload.title.trim();
+      existing.description = (taskPayload.description || "").trim();
       existing.status = taskPayload.status || "not_started";
       existing.start_date = start;
       existing.end_date = end;
@@ -599,7 +613,6 @@
     }
   }
 
-  /* Mescla e envia dados importados de CSVs para o Supabase */
   async function mergeAndUploadBundle({ projects, tasks, todos }) {
     const projMap = new Map(state.projects.map((p) => [p.id, p]));
     for (const p of projects || []) projMap.set(p.id, p);

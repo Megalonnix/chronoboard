@@ -17,6 +17,7 @@
     "parent_id",
     "next_id",
     "title",
+    "description",
     "status",
     "start_date",
     "end_date",
@@ -98,6 +99,7 @@
       parent_id: parseNullable(row.parent_id),
       next_id: parseNullable(row.next_id),
       title: row.title || "Tarefa sem título",
+      description: row.description || "",
       status: ["not_started", "ongoing", "finished"].includes(row.status)
         ? row.status
         : "not_started",
@@ -139,6 +141,7 @@
       parent_id: t.parent_id || "null",
       next_id: t.next_id || "null",
       title: t.title,
+      description: t.description || "",
       status: t.status,
       start_date: t.start_date,
       end_date: t.end_date,
@@ -168,7 +171,6 @@
 
     let picked = await global.showDirectoryPicker({ mode: "readwrite" });
 
-    // Se o usuário selecionou chronoboard/ em vez de chronoboard/data/, entra em data/
     if (!(await fileExists(picked, "index.csv")) && (await dirExists(picked, "data"))) {
       picked = await picked.getDirectoryHandle("data");
     }
@@ -240,7 +242,6 @@
 
     const currentFolders = new Set(projects.map((p) => p.folder).filter(Boolean));
 
-    // Remove somente subpastas que pertenciam ao index.csv antigo e foram excluídas da nuvem
     if (await fileExists(mirrorDirHandle, "index.csv")) {
       try {
         const oldIndex = await readTextFile(mirrorDirHandle, "index.csv");
